@@ -80,6 +80,19 @@ const getUtmParams = () => {
   }
 }
 
+/* ─── Interest preselector ─── */
+const getInterestParam = (): string => {
+  if (typeof window === 'undefined') return ''
+  const params = new URLSearchParams(window.location.search)
+  const interest = params.get('interest')
+  const map: Record<string, string> = {
+    branding: "I'd like branding for my business",
+    business: "I'd like to understand the business opportunity",
+    exploring: 'Just exploring',
+  }
+  return map[interest || ''] || ''
+}
+
 /* ─── components ─── */
 
 const GoldAntEmblem = ({ className = '', style }: { className?: string; style?: React.CSSProperties }) => (
@@ -157,10 +170,11 @@ export default function LandingPage() {
   const [submitMessage, setSubmitMessage] = useState('')
   const [emailAccepted, setEmailAccepted] = useState<boolean | null>(null)
 
-  /* Capture UTM params on mount */
+  /* Capture UTM params and interest preselection on mount */
   useEffect(() => {
     const utms = getUtmParams()
-    setFormData((prev) => ({ ...prev, ...utms }))
+    const preselectedInterest = getInterestParam()
+    setFormData((prev) => ({ ...prev, ...utms, ...(preselectedInterest ? { interest: preselectedInterest } : {}) }))
   }, [])
 
   /* Redirect to thank-you page on confirmed success */
